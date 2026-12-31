@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One Last Hug — 3D Code Lyric Video</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07080c;
+      --panel: #11131a;
+      --border: #232736;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #7c5cff;
+      --accent-2: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      gap: 14px;
+    }
+    .toolbar {
+      width: 100%;
+      max-width: 1200px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .title-group h1 {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+    .title-group span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    button, select, label.file-btn {
+      background: #1a1e2b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    button:hover, select:hover, label.file-btn:hover {
+      background: #22283a;
+      border-color: #3a425c;
+    }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), #5b3df5);
+      border-color: transparent;
+    }
+    button.primary:hover {
+      filter: brightness(1.1);
+    }
+    button.record {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      border-color: transparent;
+    }
+    button.record:hover {
+      filter: brightness(1.1);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    input[type="file"] { display: none; }
+    .stage-wrap {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+    canvas#glCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: 74vh;
+      width: auto;
+      height: auto;
+      background: #000;
+    }
+    .scrubber-bar {
+      width: 100%;
+      max-width: 1200px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .scrubber-bar input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .time-label {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 96px;
+      text-align: right;
+    }
+    .status-pill {
+      font-size: 12px;
+      color: var(--accent-2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="title-group">
+      <h1 id="headerTitle">Pray — Nick IT</h1>
+      <span>3D VS Code Lyric Video Generator</span>
+    </div>
+    <div class="controls">
+      <select id="songSelect" title="Select Song">
+        <option value="pray">Pray — Nick IT</option>
+        <option value="onelasthug">One Last Hug — Suly Pheng feat. Phanin</option>
+      </select>
+      <select id="langSelect" title="Lyric Style">
+        <option value="khmer">Khmer Script (Code)</option>
+        <option value="roman">Romanized Khmer (Code)</option>
+        <option value="en">English Translation (Code)</option>
+      </select>
+      <select id="aspectSelect" title="Aspect Ratio">
+        <option value="16:9">16:9 Horizontal (1920x1080)</option>
+        <option value="9:16">9:16 TikTok/Reels (1080x1920)</option>
+      </select>
+      <label class="file-btn" title="Use another MP3/MP4/WAV file">
+        Change Song
+        <input type="file" id="audioInput" accept="audio/*,video/*" />
+      </label>
+      <button id="playBtn" class="primary">Play</button>
+      <button id="restartBtn">Restart</button>
+      <button id="recordBtn" class="record">Export Video</button>
+      <span id="statusText" class="status-pill">Ready</span>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <canvas id="glCanvas" width="1920" height="1080"></canvas>
+  </div>
+
+  <div class="scrubber-bar">
+    <input type="range" id="seekBar" min="0" max="60" step="0.01" value="0" />
+    <span class="time-label" id="timeLabel">00:00 / 00:59</span>
+  </div>
+
+  <video id="mediaEl" src="pray.mp4" preload="auto" playsinline style="display:none"></video>
+
+  <script>
+    // Syntax color palette (One Dark / VS Code Dark+ hybrid matching reference)
+    const COLORS = {
+      kw: '#b975ff',      // purple
+      fn: '#61afef',      // blue
+      id: '#56b6c2',      // cyan
+      str: '#98c379',     // green
+      var: '#e5a967',     // warm orange
+      op: '#f44771',      // pink-red
+      pun: '#7f848e',     // muted gray
+      txt: '#dcdfe4',     // off-white
+      err: '#f44747'      // squiggle red
+    };
+
+    // Timed lyric lines synced per song
+    const SONGS = {
+      pray: {
+        title: 'Pray — Nick IT',
+        src: 'pray.mp4',
+        cutoff: 45.2, // Cut TikTok outro at 00:46
+        tab1: 'Pray',
+        tab2: 'Nick IT',
+        breadcrumb: 'src  ›  Pray.ts',
+        filename: 'pray-nick-it-code-lyric',
+        tracks: {
+          khmer: [
+            { start: 0.8, end: 3.3, tokens: [
+              ['Baby', 'kw'], [', ', 'pun'], ['can', 'fn'], ['()', 'pun'], [' ', 'txt'], ['you.just', 'id'], ['=', 'op'], ['come', 'var'], [' ', 'txt'], ['back', 'str', true], ['?', 'pun']
+            ]},
+            { start: 3.3, end: 5.8, tokens: [
+              ['មាន', 'kw'], ['()', 'pun'], [' ', 'txt'], ['បេះដូង.បង', 'fn'], [', ', 'pun'], ['នៅ', 'id'], ['=', 'op'], ['ចាំ.បើកទ្វារ', 'var', false, ['ចាំ.បើកទ្វារ', 'បើកទ្វារ', 'ចាំ']]
+            ]},
+            { start: 5.9, end: 8.2, tokens: [
+              ['Every', 'kw'], ['+', 'op'], ['night', 'fn'], ['()', 'pun'], [' ', 'txt'], ['I', 'id'], ['=', 'op'], ['have', 'var'], [' ', 'txt'], ['flashbacks', 'str', true]
+            ]},
+            { start: 8.2, end: 11.4, tokens: [
+              ['រំលឹក', 'kw'], ['()', 'pun'], [' ', 'txt'], ['ថ្ងៃ.ដែល', 'fn'], [', ', 'pun'], ['យើង', 'id'], ['=', 'op'], ['សម្រេច', 'var'], ['+', 'op'], ['បែកគ្នា', 'op', true]
+            ]},
+            { start: 11.5, end: 14.8, tokens: [
+              ['បង', 'kw'], ['()', 'pun'], [' ', 'txt'], ['នឹក.អូន', 'fn'], [', ', 'pun'], ['នៅពេល', 'id'], ['=', 'op'], ['បង.មើល', 'str'], ['+', 'op'], ['កាំជ្រួច', 'var', false, ['កាំជ្រួច', 'មើល.កាំជ្រួច', 'ភ្លើង']]
+            ]},
+            { start: 14.9, end: 17.6, tokens: [
+              ['ជះ', 'op'], ['+', 'op'], ['ពន្លឺ', 'kw'], ['()', 'pun'], [' ', 'txt'], ['រួច.ហើយ', 'id'], [', ', 'pun'], ['ក៏', 'fn'], ['=', 'op'], ['ទៅ.មិនលា', 'var', true]
+            ]},
+            { start: 17.7, end: 21.6, tokens: [
+              ['ភាព', 'kw'], ['{}', 'pun'], [' ', 'txt'], ['កក់ក្តៅ', 'var'], ['; ', 'pun'], ['ប្រែ.ទៅ', 'fn'], ['=', 'op'], ['ជា.រងារ', 'str', true], ['...', 'pun']
+            ]},
+            { start: 21.7, end: 23.8, tokens: [
+              ['ចង់', 'kw'], ['()', 'pun'], [' ', 'txt'], ['ឮ.ពី', 'fn'], ['=', 'op'], ['អូន', 'var'], ['...', 'pun']
+            ]},
+            { start: 23.9, end: 27.6, tokens: [
+              ['ប្រាប់', 'kw'], ['()', 'pun'], [' ', 'txt'], ['បង.ថា', 'fn'], [', ', 'pun'], ['អូន', 'id'], ['=', 'op'], ['រស់.ខ្វះ', 'op'], ['+', 'op'], ['រូបបង', 'var'], ['=', 'op'], ['មិនបាន', 'str', true]
+            ]},
+            { start: 27.7, end: 29.6, tokens: [
+              ['ចង់', 'kw'], ['()', 'pun'], [' ', 'txt'], ['ឮ.ពី', 'fn'], ['=', 'op'], ['អូន', 'var', false, ['អូន...', 'ពី.អូន', 'អូន']], ['...', 'pun']
+            ]},
+            { start: 29.7, end: 33.6, tokens: [
+              ['ថា', 'kw'], ['()', 'pun'], [' ', 'txt'], ['អូន.នឹង', 'fn'], [', ', 'pun'], ['ត្រឡប់', 'id'], ['=', 'op'], ['រក.បង', 'var'], ['+', 'op'], ['វិញ', 'str'], ['=', 'op'], ['មិនខាន', 'op', true]
+            ]},
+            { start: 33.7, end: 36.8, tokens: [
+              ['ចុងក្រោយ', 'kw'], ['()', 'pun'], [' ', 'txt'], ['បាន.ត្រឹម', 'fn'], [', ', 'pun'], ['បួងសួង', 'id'], ['=', 'op'], ['ឆ្នាំថ្មី', 'var'], ['...', 'pun']
+            ]},
+            { start: 36.9, end: 39.8, tokens: [
+              ['សូម', 'kw'], ['()', 'pun'], [' ', 'txt'], ['ឱ្យ.ឈប់', 'fn'], ['=', 'op'], ['នឹក.នា', 'op', true], ['+', 'op'], ['ថ្លៃ', 'str']
+            ]},
+            { start: 39.9, end: 44.8, tokens: [
+              ['បួងសួង', 'kw'], ['()', 'pun'], [' ', 'txt'], ['ខ្លួនឯង', 'fn'], [', ', 'pun'], ['ចាប់ផ្ដើម', 'id'], ['=', 'op'], ['ជា.ថ្មី', 'var', false, ['ជា.ថ្មី', 'ចាប់ផ្ដើម', 'ថ្មី']], ['...', 'pun']
+            ]}
+          ],
+          roman: [
+            { start: 0.8, end: 3.3, tokens: [
+              ['Baby', 'kw'], [', ', 'pun'], ['can', 'fn'], ['()', 'pun'], [' ', 'txt'], ['you.just', 'id'], ['=', 'op'], ['come', 'var'], [' ', 'txt'], ['back', 'str', true], ['?', 'pun']
+            ]},
+            { start: 3.3, end: 5.8, tokens: [
+              ['mean', 'kw'], ['()', 'pun'], [' ', 'txt'], ['behdoung.bong', 'fn'], [', ', 'pun'], ['nov', 'id'], ['=', 'op'], ['jam.berk.tvear', 'var', false, ['berk.tvear', 'jam', 'tvear']]
+            ]},
+            { start: 5.9, end: 8.2, tokens: [
+              ['Every', 'kw'], ['+', 'op'], ['night', 'fn'], ['()', 'pun'], [' ', 'txt'], ['I', 'id'], ['=', 'op'], ['have', 'var'], [' ', 'txt'], ['flashbacks', 'str', true]
+            ]},
+            { start: 8.2, end: 11.4, tokens: [
+              ['romlek', 'kw'], ['()', 'pun'], [' ', 'txt'], ['tngai.del', 'fn'], [', ', 'pun'], ['yeung', 'id'], ['=', 'op'], ['somrach', 'var'], ['+', 'op'], ['bek.knea', 'op', true]
+            ]},
+            { start: 11.5, end: 14.8, tokens: [
+              ['bong', 'kw'], ['()', 'pun'], [' ', 'txt'], ['nek.oun', 'fn'], [', ', 'pun'], ['nov.pel', 'id'], ['=', 'op'], ['bong.meul', 'str'], ['+', 'op'], ['kamjrouj', 'var', false, ['kamjrouj', 'meul', 'oun']]
+            ]},
+            { start: 14.9, end: 17.6, tokens: [
+              ['jeas', 'op'], ['+', 'op'], ['ponleu', 'kw'], ['()', 'pun'], [' ', 'txt'], ['rouj.haey', 'id'], [', ', 'pun'], ['kor', 'fn'], ['=', 'op'], ['tov.min.lea', 'var', true]
+            ]},
+            { start: 17.7, end: 21.6, tokens: [
+              ['pheap', 'kw'], ['{}', 'pun'], [' ', 'txt'], ['kok.kdov', 'var'], ['; ', 'pun'], ['prae.tov', 'fn'], ['=', 'op'], ['jea.rongea', 'str', true], ['...', 'pun']
+            ]},
+            { start: 21.7, end: 23.8, tokens: [
+              ['jong', 'kw'], ['()', 'pun'], [' ', 'txt'], ['leu.pi', 'fn'], ['=', 'op'], ['ounnn', 'var'], ['...', 'pun']
+            ]},
+            { start: 23.9, end: 27.6, tokens: [
+              ['prab', 'kw'], ['()', 'pun'], [' ', 'txt'], ['bong.tha', 'fn'], [', ', 'pun'], ['oun', 'id'], ['=', 'op'], ['ros.kvas', 'op'], ['+', 'op'], ['roub.bong', 'var'], ['=', 'op'], ['min.ban', 'str', true]
+            ]},
+            { start: 27.7, end: 29.6, tokens: [
+              ['jong', 'kw'], ['()', 'pun'], [' ', 'txt'], ['leu.pi', 'fn'], ['=', 'op'], ['ounnn', 'var', false, ['ounnn', 'pi.oun', 'oun']], ['...', 'pun']
+            ]},
+            { start: 29.7, end: 33.6, tokens: [
+              ['tha', 'kw'], ['()', 'pun'], [' ', 'txt'], ['oun.neng', 'fn'], [', ', 'pun'], ['trolob', 'id'], ['=', 'op'], ['rok.bong', 'var'], ['+', 'op'], ['vinh', 'str'], ['=', 'op'], ['min.khan', 'op', true]
+            ]},
+            { start: 33.7, end: 36.8, tokens: [
+              ['jong.kroy', 'kw'], ['()', 'pun'], [' ', 'txt'], ['ban.trem', 'fn'], [', ', 'pun'], ['boung.soung', 'id'], ['=', 'op'], ['chnam.tmey', 'var'], ['...', 'pun']
+            ]},
+            { start: 36.9, end: 39.8, tokens: [
+              ['som', 'kw'], ['()', 'pun'], [' ', 'txt'], ['oy.chob', 'fn'], ['=', 'op'], ['nek.nea', 'op', true], ['+', 'op'], ['tlai', 'str']
+            ]},
+            { start: 39.9, end: 44.8, tokens: [
+              ['boung.soung', 'kw'], ['()', 'pun'], [' ', 'txt'], ['kloun.eng', 'fn'], [', ', 'pun'], ['jab.pdaem', 'id'], ['=', 'op'], ['jea.tmey', 'var', false, ['jea.tmey', 'jab.pdaem', 'tmey']], ['...', 'pun']
+            ]}
+          ],
+          en: [
+            { start: 0.8, end: 3.3, tokens: [
+              ['Baby', 'kw'], [', ', 'pun'], ['can', 'fn'], ['()', 'pun'], [' ', 'txt'], ['you.just', 'id'], ['=', 'op'], ['come', 'var'], [' ', 'txt'], ['back', 'str', true], ['?', 'pun']
+            ]},
+            { start: 3.3, end: 5.8, tokens: [
+              ['my', 'kw'], ['()', 'pun'], [' ', 'txt'], ['heart.is', 'fn'], [', ', 'pun'], ['still', 'id'], ['=', 'op'], ['waiting.at.the.door', 'var', false, ['waiting', 'door', 'still']]
+            ]},
+            { start: 5.9, end: 8.2, tokens: [
+              ['Every', 'kw'], ['+', 'op'], ['night', 'fn'], ['()', 'pun'], [' ', 'txt'], ['I', 'id'], ['=', 'op'], ['have', 'var'], [' ', 'txt'], ['flashbacks', 'str', true]
+            ]},
+            { start: 8.2, end: 11.4, tokens: [
+              ['recalling', 'kw'], ['()', 'pun'], [' ', 'txt'], ['the.day', 'fn'], [', ', 'pun'], ['we', 'id'], ['=', 'op'], ['decided', 'var'], ['+', 'op'], ['to.break.up', 'op', true]
+            ]},
+            { start: 11.5, end: 14.8, tokens: [
+              ['I', 'kw'], ['()', 'pun'], [' ', 'txt'], ['miss.you', 'fn'], [', ', 'pun'], ['when', 'id'], ['=', 'op'], ['watching', 'str'], ['+', 'op'], ['fireworks', 'var', false, ['fireworks', 'miss.you', 'sky']]
+            ]},
+            { start: 14.9, end: 17.6, tokens: [
+              ['shining', 'op'], ['+', 'op'], ['bright', 'kw'], ['()', 'pun'], [' ', 'txt'], ['then', 'id'], [', ', 'pun'], ['gone', 'fn'], ['=', 'op'], ['without.goodbye', 'var', true]
+            ]},
+            { start: 17.7, end: 21.6, tokens: [
+              ['all', 'kw'], ['{}', 'pun'], [' ', 'txt'], ['warmth', 'var'], ['; ', 'pun'], ['turned.into', 'fn'], ['=', 'op'], ['coldness', 'str', true], ['...', 'pun']
+            ]},
+            { start: 21.7, end: 23.8, tokens: [
+              ['wanna', 'kw'], ['()', 'pun'], [' ', 'txt'], ['hear.from', 'fn'], ['=', 'op'], ['youuu', 'var'], ['...', 'pun']
+            ]},
+            { start: 23.9, end: 27.6, tokens: [
+              ['telling', 'kw'], ['()', 'pun'], [' ', 'txt'], ['me.that', 'fn'], [', ', 'pun'], ['you', 'id'], ['=', 'op'], ['cant.live', 'op'], ['+', 'op'], ['without', 'var'], ['=', 'op'], ['me', 'str', true]
+            ]},
+            { start: 27.7, end: 29.6, tokens: [
+              ['wanna', 'kw'], ['()', 'pun'], [' ', 'txt'], ['hear.from', 'fn'], ['=', 'op'], ['youuu', 'var', false, ['youuu', 'from.you', 'you']], ['...', 'pun']
+            ]},
+            { start: 29.7, end: 33.6, tokens: [
+              ['that', 'kw'], ['()', 'pun'], [' ', 'txt'], ['you.will', 'fn'], [', ', 'pun'], ['come', 'id'], ['=', 'op'], ['back.to', 'var'], ['+', 'op'], ['me', 'str'], ['=', 'op'], ['for.sure', 'op', true]
+            ]},
+            { start: 33.7, end: 36.8, tokens: [
+              ['in.the.end', 'kw'], ['()', 'pun'], [' ', 'txt'], ['all.i.can', 'fn'], [', ', 'pun'], ['pray', 'id'], ['=', 'op'], ['this.new.year', 'var'], ['...', 'pun']
+            ]},
+            { start: 36.9, end: 39.8, tokens: [
+              ['is', 'kw'], ['()', 'pun'], [' ', 'txt'], ['to.stop', 'fn'], ['=', 'op'], ['missing', 'op', true], ['+', 'op'], ['you', 'str']
+            ]},
+            { start: 39.9, end: 44.8, tokens: [
+              ['praying', 'kw'], ['()', 'pun'], [' ', 'txt'], ['for.myself', 'fn'], [', ', 'pun'], ['to.start', 'id'], ['=', 'op'], ['anew', 'var', false, ['anew', 'start.over', 'again']], ['...', 'pun']
+            ]}
+          ]
+        }
+      },
+      onelasthug: {
+        title: 'One Last Hug — Suly Pheng feat. Phanin',
+        src: 'song.mp4',
+        cutoff: 58.6,
+        tab1: 'One Last Hug',
+        tab2: 'Suly Pheng feat. Phanin',
+        breadcrumb: 'src  ›  One Last Hug.ts',
+        filename: 'one-last-hug-code-lyric',
+        tracks: {
+      roman: [
+        { start: 0.2, end: 3.9, tokens: [
+          ['bong', 'kw'], ['()', 'pun'], [' ', 'txt'], ['mean.deng', 'fn'], [', ', 'pun'],
+          ['kloun', 'id'], ['=', 'op'], [' ', 'txt'], ['hous.haet', 'var', true, ['hous.haet', 'hous', 'haet']], ['{}', 'pun'], [' ', 'txt'], ['te', 'str'], [';;', 'pun']
+        ]},
+        { start: 4.0, end: 7.4, tokens: [
+          ['bomplanh', 'op'], ['+', 'op'], [' ', 'txt'], ['kdei', 'kw'], ['()', 'pun'], [' ', 'txt'],
+          ['sneh.yeung', 'str'], ['` ', 'str'], ['khom', 'id'], ['=', 'op'], ['sang', 'var']
+        ]},
+        { start: 7.6, end: 11.1, tokens: [
+          ['os', 'kw'], ['{}', 'pun'], [' ', 'txt'], ['haey', 'var'], ['; ', 'pun'],
+          ['jomneu.jet', 'fn'], [', ', 'pun'], ['krob', 'id'], ['=', 'op'], [' ', 'txt'], ['yangg', 'str', true]
+        ]},
+        { start: 11.2, end: 14.0, tokens: [
+          ['min', 'op'], ['()', 'pun'], [' ', 'txt'], ['sman.bong', 'fn'], [', ', 'pun'],
+          ['ach', 'kw'], ['=', 'op'], [' ', 'txt'], ['tveu.ban', 'var', false, ['tveu.ban', 'tveu', 'ban']]
+        ]},
+        { start: 14.1, end: 16.2, tokens: [
+          ['min', 'op'], ['+', 'op'], ['deng', 'kw'], ['()', 'pun'], [' ', 'txt'],
+          ['pel.na', 'id'], [', ', 'pun'], ['bong', 'fn'], ['=', 'op'], ['svangg', 'var']
+        ]},
+        { start: 16.3, end: 19.8, tokens: [
+          ['kbot', 'op'], ['+', 'op'], ['doy', 'kw'], ['()', 'pun'], [' ', 'txt'],
+          ['klahan', 'var', true], ['{}', 'pun'], [' ', 'txt'], ['pek', 'id'], ['=', 'op'], ['haeyyy...', 'str']
+        ]},
+        { start: 21.6, end: 25.2, tokens: [
+          ['som', 'kw'], ['()', 'pun'], [' ', 'txt'], ['lea.bong', 'fn'], [', ', 'pun'],
+          ['trem', 'id'], ['=', 'op'], [' ', 'txt'], ['nih.joh', 'var', false, ['nih.joh', 'trem.nih', 'joh']]
+        ]},
+        { start: 25.3, end: 28.6, tokens: [
+          ['min', 'op'], ['+', 'op'], ['jong', 'kw'], ['()', 'pun'], [' ', 'txt'],
+          ['skol.bong', 'fn'], ['{}', 'pun'], [' ', 'txt'], ['teee', 'str', true]
+        ]},
+        { start: 28.8, end: 33.4, tokens: [
+          ['bong', 'kw'], ['()', 'pun'], [' ', 'txt'], ['l_or.klang', 'id'], [', ', 'pun'],
+          ['pek', 'var'], ['=', 'op'], ['sak.som', 'fn'], ['+', 'op'], ['neng', 'kw'], ['()', 'pun'], [' ', 'txt'], ['ke', 'op']
+        ]},
+        { start: 33.5, end: 36.6, tokens: [
+          ['pel', 'kw'], ['()', 'pun'], [' ', 'txt'], ['nih', 'id'], ['; ', 'pun'],
+          ['bong', 'fn'], ['=', 'op'], ['tov.johh', 'var', true]
+        ]},
+        { start: 36.8, end: 40.5, tokens: [
+          ['khos', 'op'], ['+', 'op'], ['dak', 'kw'], ['()', 'pun'], [' ', 'txt'],
+          ['oun.jea', 'id'], [', ', 'pun'], ['jraen', 'var'], ['=', 'op'], [' ', 'txt'], ['dongg', 'str', false, ['dongg', 'jraen.dong', 'dong']]
+        ]},
+        { start: 40.7, end: 48.0, tokens: [
+          ['tos', 'kw'], ['()', 'pun'], [' ', 'txt'], ['bong.jong', 'fn'], ['=', 'op'], ['song', 'var'], [', ', 'pun'],
+          ['ban', 'id'], ['+', 'op'], ['trem', 'kw'], ['()', 'pun'], [' ', 'txt'], ['peak.tha', 'str'], ['=', 'op'], ['hous.haey', 'op', true]
+        ]},
+        { start: 48.2, end: 52.0, tokens: [
+          ['sangkhem', 'kw'], ['()', 'pun'], [' ', 'txt'], ['tngai.mouy', 'fn'], [', ', 'pun'],
+          ['tran', 'id'], ['=', 'op'], [' ', 'txt'], ['troeyyy', 'var']
+        ]},
+        { start: 52.1, end: 58.5, tokens: [
+          ['joub', 'kw'], ['()', 'pun'], [' ', 'txt'], ['mnus.jbas', 'fn'], [', ', 'pun'],
+          ['tov', 'id'], ['=', 'op'], ['tngai.kroy', 'str'], ['; ', 'pun'], ['jeang', 'op'], ['()', 'pun'], [' ', 'txt'], ['bong...', 'var', false, ['bong...', 'jeang.bong', 'bong']]
+        ]}
+      ],
+      khmer: [
+        { start: 0.2, end: 3.9, tokens: [
+          ['បង', 'kw'], ['()', 'pun'], [' ', 'txt'], ['មាន.ដឹង', 'fn'], [', ', 'pun'],
+          ['ខ្លួន', 'id'], ['=', 'op'], [' ', 'txt'], ['ហួសហេតុ', 'var', true, ['ហួសហេតុ', 'ហួស', 'ហេតុ']], ['{}', 'pun'], [' ', 'txt'], ['ទេ', 'str'], [';;', 'pun']
+        ]},
+        { start: 4.0, end: 7.4, tokens: [
+          ['បំផ្លាញ', 'op'], ['+', 'op'], [' ', 'txt'], ['ក្ដី', 'kw'], ['()', 'pun'], [' ', 'txt'],
+          ['ស្នេហ៍.យើង', 'str'], ['` ', 'str'], ['ខំ', 'id'], ['=', 'op'], ['សាង', 'var']
+        ]},
+        { start: 7.6, end: 11.1, tokens: [
+          ['អស់', 'kw'], ['{}', 'pun'], [' ', 'txt'], ['ហើយ', 'var'], ['; ', 'pun'],
+          ['ជំនឿ.ចិត្ត', 'fn'], [', ', 'pun'], ['គ្រប់', 'id'], ['=', 'op'], [' ', 'txt'], ['យ៉ាង', 'str', true]
+        ]},
+        { start: 11.2, end: 14.0, tokens: [
+          ['មិន', 'op'], ['()', 'pun'], [' ', 'txt'], ['ស្មាន.បង', 'fn'], [', ', 'pun'],
+          ['អាច', 'kw'], ['=', 'op'], [' ', 'txt'], ['ធ្វើ.បាន', 'var', false, ['ធ្វើ.បាន', 'ធ្វើ', 'បាន']]
+        ]},
+        { start: 14.1, end: 16.2, tokens: [
+          ['មិន', 'op'], ['+', 'op'], ['ដឹង', 'kw'], ['()', 'pun'], [' ', 'txt'],
+          ['ពេល.ណា', 'id'], [', ', 'pun'], ['បង', 'fn'], ['=', 'op'], ['ស្វាង', 'var']
+        ]},
+        { start: 16.3, end: 19.8, tokens: [
+          ['ក្បត់', 'op'], ['+', 'op'], ['ដោយ', 'kw'], ['()', 'pun'], [' ', 'txt'],
+          ['ក្លាហាន', 'var', true], ['{}', 'pun'], [' ', 'txt'], ['ពេក', 'id'], ['=', 'op'], ['ហើយ...', 'str']
+        ]},
+        { start: 21.6, end: 25.2, tokens: [
+          ['សុំ', 'kw'], ['()', 'pun'], [' ', 'txt'], ['លា.បង', 'fn'], [', ', 'pun'],
+          ['ត្រឹម', 'id'], ['=', 'op'], [' ', 'txt'], ['នេះ.ចុះ', 'var', false, ['នេះ.ចុះ', 'ត្រឹម.នេះ', 'ចុះ']]
+        ]},
+        { start: 25.3, end: 28.6, tokens: [
+          ['មិន', 'op'], ['+', 'op'], ['ចង់', 'kw'], ['()', 'pun'], [' ', 'txt'],
+          ['ស្គាល់.បង', 'fn'], ['{}', 'pun'], [' ', 'txt'], ['ទេ', 'str', true]
+        ]},
+        { start: 28.8, end: 33.4, tokens: [
+          ['បង', 'kw'], ['()', 'pun'], [' ', 'txt'], ['ល្អ.ខ្លាំង', 'id'], [', ', 'pun'],
+          ['ពេក', 'var'], ['=', 'op'], ['សាកសម', 'fn'], ['+', 'op'], ['នឹង', 'kw'], ['()', 'pun'], [' ', 'txt'], ['គេ', 'op']
+        ]},
+        { start: 33.5, end: 36.6, tokens: [
+          ['ពេល', 'kw'], ['()', 'pun'], [' ', 'txt'], ['នេះ', 'id'], ['; ', 'pun'],
+          ['បង', 'fn'], ['=', 'op'], ['ទៅ.ចុះ', 'var', true]
+        ]},
+        { start: 36.8, end: 40.5, tokens: [
+          ['ខុស', 'op'], ['+', 'op'], ['ដាក់', 'kw'], ['()', 'pun'], [' ', 'txt'],
+          ['អូន.ជា', 'id'], [', ', 'pun'], ['ច្រើន', 'var'], ['=', 'op'], [' ', 'txt'], ['ដង', 'str', false, ['ដង', 'ច្រើន.ដង', 'ម្តង']]
+        ]},
+        { start: 40.7, end: 48.0, tokens: [
+          ['ទោះ', 'kw'], ['()', 'pun'], [' ', 'txt'], ['បង.ចង់', 'fn'], ['=', 'op'], ['សង', 'var'], [', ', 'pun'],
+          ['បាន', 'id'], ['+', 'op'], ['ត្រឹម', 'kw'], ['()', 'pun'], [' ', 'txt'], ['ពាក្យ.ថា', 'str'], ['=', 'op'], ['ហួស.ហើយ', 'op', true]
+        ]},
+        { start: 48.2, end: 52.0, tokens: [
+          ['សង្ឃឹម', 'kw'], ['()', 'pun'], [' ', 'txt'], ['ថ្ងៃ.មួយ', 'fn'], [', ', 'pun'],
+          ['ត្រាណ', 'id'], ['=', 'op'], [' ', 'txt'], ['ត្រើយ', 'var']
+        ]},
+        { start: 52.1, end: 58.5, tokens: [
+          ['ជួប', 'kw'], ['()', 'pun'], [' ', 'txt'], ['មនុស្ស.ច្បាស់', 'fn'], [', ', 'pun'],
+          ['ទៅ', 'id'], ['=', 'op'], ['ថ្ងៃ.ក្រោយ', 'str'], ['; ', 'pun'], ['ជាង', 'op'], ['()', 'pun'], [' ', 'txt'], ['បង...', 'var', false, ['បង...', 'ជាង.បង', 'បង']]
+        ]}
+      ],
+      en: [
+        { start: 0.2, end: 3.9, tokens: [
+          ['do', 'kw'], ['()', 'pun'], [' ', 'txt'], ['you.know', 'fn'], [', ', 'pun'],
+          ['you', 'id'], ['=', 'op'], [' ', 'txt'], ['went.too', 'var', true, ['went.too', 'too.far', 'far']], ['{}', 'pun'], [' ', 'txt'], ['far', 'str'], [';;', 'pun']
+        ]},
+        { start: 4.0, end: 7.4, tokens: [
+          ['destroying', 'op'], ['+', 'op'], [' ', 'txt'], ['the', 'kw'], ['()', 'pun'], [' ', 'txt'],
+          ['love.we', 'str'], ['` ', 'str'], ['built', 'id'], ['=', 'op'], ['up', 'var']
+        ]},
+        { start: 7.6, end: 11.1, tokens: [
+          ['all', 'kw'], ['{}', 'pun'], [' ', 'txt'], ['trust', 'var'], ['; ', 'pun'],
+          ['is.gone', 'fn'], [', ', 'pun'], ['every', 'id'], ['=', 'op'], [' ', 'txt'], ['thing', 'str', true]
+        ]},
+        { start: 11.2, end: 14.0, tokens: [
+          ['never', 'op'], ['()', 'pun'], [' ', 'txt'], ['thought.you', 'fn'], [', ', 'pun'],
+          ['could', 'kw'], ['=', 'op'], [' ', 'txt'], ['do.this', 'var', false, ['do.this', 'do', 'this']]
+        ]},
+        { start: 14.1, end: 16.2, tokens: [
+          ['dont', 'op'], ['+', 'op'], ['know', 'kw'], ['()', 'pun'], [' ', 'txt'],
+          ['when', 'id'], [', ', 'pun'], ['you', 'fn'], ['=', 'op'], ['wake', 'var']
+        ]},
+        { start: 16.3, end: 19.8, tokens: [
+          ['betraying', 'op'], ['+', 'op'], ['so', 'kw'], ['()', 'pun'], [' ', 'txt'],
+          ['boldly', 'var', true], ['{}', 'pun'], [' ', 'txt'], ['too', 'id'], ['=', 'op'], ['much...', 'str']
+        ]},
+        { start: 21.6, end: 25.2, tokens: [
+          ['goodbye', 'kw'], ['()', 'pun'], [' ', 'txt'], ['to.you', 'fn'], [', ', 'pun'],
+          ['right', 'id'], ['=', 'op'], [' ', 'txt'], ['here', 'var', false, ['here', 'right.here', 'now']]
+        ]},
+        { start: 25.3, end: 28.6, tokens: [
+          ['dont', 'op'], ['+', 'op'], ['want', 'kw'], ['()', 'pun'], [' ', 'txt'],
+          ['to.know', 'fn'], ['{}', 'pun'], [' ', 'txt'], ['youuu', 'str', true]
+        ]},
+        { start: 28.8, end: 33.4, tokens: [
+          ['youre', 'kw'], ['()', 'pun'], [' ', 'txt'], ['too.good', 'id'], [', ', 'pun'],
+          ['you', 'var'], ['=', 'op'], ['deserve', 'fn'], ['+', 'op'], ['someone', 'kw'], ['()', 'pun'], [' ', 'txt'], ['else', 'op']
+        ]},
+        { start: 33.5, end: 36.6, tokens: [
+          ['right', 'kw'], ['()', 'pun'], [' ', 'txt'], ['now', 'id'], ['; ', 'pun'],
+          ['please', 'fn'], ['=', 'op'], ['just.go', 'var', true]
+        ]},
+        { start: 36.8, end: 40.5, tokens: [
+          ['hurt', 'op'], ['+', 'op'], ['me', 'kw'], ['()', 'pun'], [' ', 'txt'],
+          ['over.and', 'id'], [', ', 'pun'], ['over', 'var'], ['=', 'op'], [' ', 'txt'], ['again', 'str', false, ['again', 'over.again', 'once']]
+        ]},
+        { start: 40.7, end: 48.0, tokens: [
+          ['even', 'kw'], ['()', 'pun'], [' ', 'txt'], ['if.you', 'fn'], ['=', 'op'], ['try', 'var'], [', ', 'pun'],
+          ['its', 'id'], ['+', 'op'], ['already', 'kw'], ['()', 'pun'], [' ', 'txt'], ['too.late', 'str'], ['=', 'op'], ['now', 'op', true]
+        ]},
+        { start: 48.2, end: 52.0, tokens: [
+          ['hope', 'kw'], ['()', 'pun'], [' ', 'txt'], ['one.day', 'fn'], [', ', 'pun'],
+          ['my', 'id'], ['=', 'op'], [' ', 'txt'], ['love', 'var']
+        ]},
+        { start: 52.1, end: 58.5, tokens: [
+          ['you', 'kw'], ['()', 'pun'], [' ', 'txt'], ['find.someone', 'fn'], [', ', 'pun'],
+          ['better', 'id'], ['=', 'op'], ['than.me', 'str'], ['; ', 'pun'], ['forever', 'op'], ['()', 'pun'], [' ', 'txt'], ['gone...', 'var', false, ['gone...', 'than.me', 'bye']]
+        ]}
+      ]
+        }
+      }
+    };
+
+    const segmenter = (typeof Intl !== 'undefined' && Intl.Segmenter)
+      ? new Intl.Segmenter('km', { granularity: 'grapheme' })
+      : null;
+
+    function splitGraphemes(str) {
+      if (segmenter) {
+        return Array.from(segmenter.segment(str), s => s.segment);
+      }
+      return Array.from(str);
+    }
+
+    // Prepare each line into grapheme-segmented tokens so Khmer subscripts/vowels shape properly
+    function prepareTrack(lines) {
+      return lines.map((line, idx) => {
+        const tokens = [];
+        let totalGraphemes = 0;
+        let popupTriggerIdx = -1;
+        let popupItems = null;
+        for (const tok of line.tokens) {
+          const [text, colorKey, squiggle, popup] = tok;
+          const graphemes = splitGraphemes(text);
+          if (popup) {
+            popupTriggerIdx = totalGraphemes + Math.max(1, Math.floor(graphemes.length * 0.45));
+            popupItems = popup;
+          }
+          tokens.push({
+            graphemes,
+            color: COLORS[colorKey] || COLORS.txt,
+            squiggle: Boolean(squiggle)
+          });
+          totalGraphemes += graphemes.length;
+        }
+        return {
+          idx,
+          start: line.start,
+          end: line.end,
+          tokens,
+          totalGraphemes,
+          popupTriggerIdx,
+          popupItems
+        };
+      });
+    }
+
+    // Offscreen 2D canvas for crisp VS Code editor rendering
+    const edW = 2560;
+    const edH = 1600;
+    const edCanvas = document.createElement('canvas');
+    edCanvas.width = edW;
+    edCanvas.height = edH;
+    const edCtx = edCanvas.getContext('2d');
+
+    // Visible WebGL canvas for 3D perspective + vignette
+    const glCanvas = document.getElementById('glCanvas');
+    const gl = glCanvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: true });
+
+    const vsSource = `
+      attribute vec3 aPos;
+      attribute vec2 aUV;
+      uniform mat4 uMVP;
+      varying vec2 vUV;
+      void main() {
+        vUV = aUV;
+        gl_Position = uMVP * vec4(aPos, 1.0);
+      }
+    `;
+    const fsSource = `
+      precision mediump float;
+      uniform sampler2D uTex;
+      varying vec2 vUV;
+      void main() {
+        vec4 col = texture2D(uTex, vUV);
+        // Subtle radial/edge vignette into pure black
+        vec2 d = vUV - vec2(0.5, 0.5);
+        float vig = 1.0 - smoothstep(0.32, 0.62, length(d * vec2(1.0, 1.15)));
+        gl_FragColor = vec4(col.rgb * vig, 1.0);
+      }
+    `;
+
+    function compileShader(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    }
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSource));
+    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSource));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    // Quad matching editor aspect (edW / edH = 1.6)
+    const aspectEd = edW / edH;
+    const quadVerts = new Float32Array([
+      -aspectEd,  1.0, 0.0,  0.0, 0.0,
+       aspectEd,  1.0, 0.0,  1.0, 0.0,
+      -aspectEd, -1.0, 0.0,  0.0, 1.0,
+       aspectEd, -1.0, 0.0,  1.0, 1.0,
+    ]);
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, quadVerts, gl.STATIC_DRAW);
+
+    const aPos = gl.getAttribLocation(prog, 'aPos');
+    const aUV = gl.getAttribLocation(prog, 'aUV');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 20, 0);
+    gl.enableVertexAttribArray(aUV);
+    gl.vertexAttribPointer(aUV, 2, gl.FLOAT, false, 20, 12);
+
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+    const uMVP = gl.getUniformLocation(prog, 'uMVP');
+
+    // Simple 4x4 matrix helpers (column-major for WebGL)
+    function mat4Mul(a, b) {
+      const out = new Float32Array(16);
+      for (let c = 0; c < 4; c++) {
+        for (let r = 0; r < 4; r++) {
+          out[c * 4 + r] =
+            a[0 * 4 + r] * b[c * 4 + 0] +
+            a[1 * 4 + r] * b[c * 4 + 1] +
+            a[2 * 4 + r] * b[c * 4 + 2] +
+            a[3 * 4 + r] * b[c * 4 + 3];
+        }
+      }
+      return out;
+    }
+    function mat4Perspective(fovRad, aspect, near, far) {
+      const f = 1.0 / Math.tan(fovRad / 2);
+      const nf = 1 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, 2 * far * near * nf, 0
+      ]);
+    }
+    function mat4Translate(x, y, z) {
+      return new Float32Array([
+        1, 0, 0, 0,
+        0, 1, 0, 0,
+        0, 0, 1, 0,
+        x, y, z, 1
+      ]);
+    }
+    function mat4RotateX(rad) {
+      const c = Math.cos(rad), s = Math.sin(rad);
+      return new Float32Array([
+        1, 0, 0, 0,
+        0, c, s, 0,
+        0, -s, c, 0,
+        0, 0, 0, 1
+      ]);
+    }
+    function mat4RotateY(rad) {
+      const c = Math.cos(rad), s = Math.sin(rad);
+      return new Float32Array([
+        c, 0, -s, 0,
+        0, 1, 0, 0,
+        s, 0, c, 0,
+        0, 0, 0, 1
+      ]);
+    }
+    function mat4RotateZ(rad) {
+      const c = Math.cos(rad), s = Math.sin(rad);
+      return new Float32Array([
+        c, s, 0, 0,
+        -s, c, 0, 0,
+        0, 0, 1, 0,
+        0, 0, 0, 1
+      ]);
+    }
+
+    // UI Elements
+    const mediaEl = document.getElementById('mediaEl');
+    const headerTitle = document.getElementById('headerTitle');
+    const songSelect = document.getElementById('songSelect');
+    const playBtn = document.getElementById('playBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const recordBtn = document.getElementById('recordBtn');
+    const langSelect = document.getElementById('langSelect');
+    const aspectSelect = document.getElementById('aspectSelect');
+    const audioInput = document.getElementById('audioInput');
+    const seekBar = document.getElementById('seekBar');
+    const timeLabel = document.getElementById('timeLabel');
+    const statusText = document.getElementById('statusText');
+
+    let currentSongKey = 'pray';
+    let currentSong = SONGS[currentSongKey];
+    let currentLang = 'khmer';
+    let preparedLines = prepareTrack(currentSong.tracks[currentLang]);
+    let camX = 0, camY = 0, camZoom = 1.0;
+    let songCutoff = currentSong.cutoff; // Cut TikTok outro/credit
+    let recorder = null;
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function drawWavyUnderline(ctx, x, y, w, color) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      const step = 6;
+      for (let px = 0; px <= w; px += step) {
+        const py = y + (Math.floor(px / step) % 2 === 0 ? 0 : 4);
+        if (px === 0) ctx.moveTo(x + px, py);
+        else ctx.lineTo(x + px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw the VS Code editor onto edCanvas and return cursor normalized coordinates
+    function renderEditor(t) {
+      const ctx = edCtx;
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, edW, edH);
+
+      // Determine active line & typed grapheme count
+      let activeLineIdx = 0;
+      let typedCharsInActive = 0;
+      for (let i = 0; i < preparedLines.length; i++) {
+        const ln = preparedLines[i];
+        if (t >= ln.start) {
+          activeLineIdx = i;
+          const dur = Math.max(0.4, (ln.end - ln.start) * 0.88);
+          const p = Math.min(1, Math.max(0, (t - ln.start) / dur));
+          typedCharsInActive = Math.floor(p * ln.totalGraphemes);
+        }
+      }
+
+      // Scroll editor vertically so active line stays comfortably in upper-middle
+      const lineHeight = 112;
+      const startTop = 260;
+      const targetScrollY = Math.max(0, (activeLineIdx - 2) * lineHeight);
+
+      // --- VS Code Top Tab Bar ---
+      ctx.save();
+      ctx.fillStyle = '#07080c';
+      ctx.fillRect(0, 0, edW, 74);
+      ctx.strokeStyle = '#181b24';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 74);
+      ctx.lineTo(edW, 74);
+      ctx.stroke();
+
+      // Tab 1 (Active)
+      ctx.fillStyle = '#0b0c12';
+      ctx.fillRect(140, 0, 390, 74);
+      ctx.fillStyle = '#3178c6';
+      ctx.fillRect(162, 24, 28, 26);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 16px "JetBrains Mono", Consolas, monospace';
+      ctx.fillText('TS', 166, 43);
+      ctx.fillStyle = '#c8ccd4';
+      ctx.font = '500 22px system-ui, sans-serif';
+      ctx.fillText(currentSong.tab1, 204, 45);
+      ctx.fillStyle = '#6c7380';
+      ctx.fillText('×', 498, 45);
+
+      // Tab 2 (Inactive)
+      ctx.fillStyle = '#2b5b84';
+      ctx.fillRect(560, 24, 28, 26);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 16px "JetBrains Mono", Consolas, monospace';
+      ctx.fillText('TS', 564, 43);
+      ctx.fillStyle = '#5c6370';
+      ctx.font = '500 22px system-ui, sans-serif';
+      ctx.fillText(currentSong.tab2, 602, 45);
+
+      // Breadcrumb Bar
+      ctx.fillStyle = '#6c7380';
+      ctx.font = '400 21px system-ui, sans-serif';
+      ctx.fillText(currentSong.breadcrumb, 160, 120);
+      ctx.restore();
+
+      // --- Code Lines & Reflections ---
+      const gutterX = 160;
+      const codeX = 270;
+      const fontSpec = '600 54px "JetBrains Mono", "Noto Sans Khmer", Consolas, monospace';
+      ctx.font = fontSpec;
+
+      let cursorX = codeX;
+      let cursorY = startTop;
+      let activePopup = null;
+
+      for (let i = 0; i <= activeLineIdx; i++) {
+        const ln = preparedLines[i];
+        const y = startTop + i * lineHeight - targetScrollY;
+        if (y < 140 || y > edH - 120) continue;
+
+        const isActive = (i === activeLineIdx);
+        const charLimit = isActive ? typedCharsInActive : ln.totalGraphemes;
+
+        // Line Number
+        ctx.fillStyle = isActive ? '#8f96a3' : '#3e4451';
+        ctx.font = '500 30px "JetBrains Mono", Consolas, monospace';
+        ctx.fillText(String(i + 1).padStart(2, '0'), gutterX, y - 6);
+
+        // Active line subtle left accent
+        if (isActive) {
+          ctx.fillStyle = '#4b5263';
+          ctx.fillRect(gutterX - 24, y - 42, 4, 52);
+        }
+
+        // Draw whole shaped tokens so Khmer subscripts & vowels render cleanly
+        ctx.font = fontSpec;
+        let x = codeX;
+        let remaining = charLimit;
+
+        for (const tok of ln.tokens) {
+          if (remaining <= 0) break;
+          const take = Math.min(tok.graphemes.length, remaining);
+          const visibleText = tok.graphemes.slice(0, take).join('');
+          remaining -= take;
+
+          const w = ctx.measureText(visibleText).width;
+
+          // Main token text
+          ctx.fillStyle = tok.color;
+          ctx.fillText(visibleText, x, y);
+
+          // Mirror reflection below the line
+          ctx.save();
+          ctx.translate(x, y + 34);
+          ctx.scale(1, -0.58);
+          ctx.globalAlpha = isActive ? 0.16 : 0.08;
+          ctx.fillStyle = tok.color;
+          ctx.fillText(visibleText, 0, 0);
+          ctx.restore();
+
+          if (tok.squiggle && w > 0) {
+            drawWavyUnderline(ctx, x, y + 10, w, COLORS.err);
+          }
+
+          x += w;
+        }
+
+        if (isActive) {
+          cursorX = x;
+          cursorY = y;
+
+          // Autocomplete popup trigger around middle of word
+          if (ln.popupItems && ln.popupTriggerIdx > 0 &&
+              charLimit >= ln.popupTriggerIdx && charLimit < ln.popupTriggerIdx + 5) {
+            activePopup = { x: cursorX - 20, y: cursorY + 28, items: ln.popupItems };
+          }
+        }
+      }
+
+      // Blinking / Glowing Caret Cursor
+      const blink = Math.sin(t * 9.0) > -0.35;
+      if (blink) {
+        ctx.save();
+        ctx.shadowColor = '#61afef';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#e6edf3';
+        ctx.fillRect(cursorX + 4, cursorY - 48, 5, 58);
+        ctx.restore();
+      }
+
+      // VS Code Autocomplete Popup
+      if (activePopup) {
+        const px = activePopup.x;
+        const py = activePopup.y;
+        const pw = 340;
+        const rowH = 38;
+        const ph = activePopup.items.length * rowH + 12;
+
+        ctx.save();
+        ctx.fillStyle = '#1e222a';
+        ctx.strokeStyle = '#383e4a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(px, py, pw, ph, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        activePopup.items.forEach((label, idx) => {
+          const ry = py + 6 + idx * rowH;
+          if (idx === 0) {
+            ctx.fillStyle = '#04395e';
+            ctx.fillRect(px + 4, ry, pw - 8, rowH);
+          }
+          // Icon square
+          ctx.fillStyle = idx === 0 ? '#3794ff' : '#4ec9b0';
+          ctx.fillRect(px + 16, ry + 11, 14, 14);
+          // Text
+          ctx.fillStyle = idx === 0 ? '#ffffff' : '#abb2bf';
+          ctx.font = '500 22px "JetBrains Mono", "Noto Sans Khmer", Consolas, monospace';
+          ctx.fillText(label, px + 42, ry + 26);
+        });
+        ctx.restore();
+      }
+
+      // Smooth fade-to-black before cutoff so the ending is clean
+      if (songCutoff && t > songCutoff - 1.2) {
+        const fade = Math.min(1, Math.max(0, (t - (songCutoff - 1.2)) / 1.2));
+        ctx.fillStyle = `rgba(0, 0, 0, ${fade})`;
+        ctx.fillRect(0, 0, edW, edH);
+      }
+
+      // Return normalized cursor coords in [-aspectEd, aspectEd] x [-1, 1]
+      const nx = (cursorX / edW) * 2 * aspectEd - aspectEd;
+      const ny = -((cursorY / edH) * 2 - 1);
+      return { nx, ny };
+    }
+
+    function renderFrame() {
+      const rawDur = mediaEl.duration || 58.6;
+      const dur = songCutoff ? Math.min(rawDur, songCutoff) : rawDur;
+      let t = mediaEl.currentTime || 0;
+
+      if (songCutoff && t >= songCutoff && !mediaEl.paused) {
+        mediaEl.pause();
+        mediaEl.currentTime = songCutoff;
+        t = songCutoff;
+        playBtn.textContent = 'Play';
+        statusText.textContent = 'Finished';
+        if (recorder && recorder.state === 'recording') {
+          recorder.stop();
+        }
+      }
+
+      seekBar.max = dur;
+      seekBar.value = Math.min(t, dur);
+      timeLabel.textContent = `${fmtTime(Math.min(t, dur))} / ${fmtTime(dur)}`;
+
+      const { nx, ny } = renderEditor(t);
+
+      // Smooth spring camera follow
+      const targetX = -nx * 0.85 + 0.18;
+      const targetY = -ny * 0.82 - 0.04;
+      camX += (targetX - camX) * 0.08;
+      camY += (targetY - camY) * 0.08;
+
+      const isVertical = aspectSelect.value === '9:16';
+      const targetZoom = isVertical ? -1.42 : -1.05;
+      camZoom += (targetZoom - camZoom) * 0.08;
+
+      // Subtle breathing 3D tilt matching the reference video angle
+      const rx = -0.14 + Math.sin(t * 0.55) * 0.025;
+      const ry = 0.24 + Math.cos(t * 0.42) * 0.04;
+      const rz = -0.045 + Math.sin(t * 0.35) * 0.012;
+
+      gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+      gl.clearColor(0, 0, 0, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, edCanvas);
+
+      const proj = mat4Perspective(45 * Math.PI / 180, glCanvas.width / glCanvas.height, 0.1, 20.0);
+      const view = mat4Translate(0, 0, camZoom);
+      const rot = mat4Mul(mat4RotateZ(rz), mat4Mul(mat4RotateY(ry), mat4RotateX(rx)));
+      const pan = mat4Translate(camX, camY, 0);
+      const mvp = mat4Mul(proj, mat4Mul(view, mat4Mul(rot, pan)));
+
+      gl.uniformMatrix4fv(uMVP, false, mvp);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+      requestAnimationFrame(renderFrame);
+    }
+
+    // Controls
+    songSelect.addEventListener('change', () => {
+      currentSongKey = songSelect.value;
+      currentSong = SONGS[currentSongKey];
+      mediaEl.pause();
+      mediaEl.src = currentSong.src;
+      mediaEl.currentTime = 0;
+      songCutoff = currentSong.cutoff;
+      headerTitle.textContent = currentSong.title;
+      document.title = `${currentSong.title} — 3D Code Lyric Video`;
+      preparedLines = prepareTrack(currentSong.tracks[currentLang]);
+      camX = 0; camY = 0;
+      playBtn.textContent = 'Play';
+      statusText.textContent = 'Ready';
+    });
+
+    langSelect.addEventListener('change', () => {
+      currentLang = langSelect.value;
+      preparedLines = prepareTrack(currentSong.tracks[currentLang]);
+    });
+
+    aspectSelect.addEventListener('change', () => {
+      if (aspectSelect.value === '9:16') {
+        glCanvas.width = 1080;
+        glCanvas.height = 1920;
+      } else {
+        glCanvas.width = 1920;
+        glCanvas.height = 1080;
+      }
+    });
+
+    playBtn.addEventListener('click', async () => {
+      if (mediaEl.paused) {
+        if (songCutoff && mediaEl.currentTime >= songCutoff - 0.05) {
+          mediaEl.currentTime = 0;
+          camX = 0; camY = 0;
+        }
+        await mediaEl.play();
+        playBtn.textContent = 'Pause';
+        statusText.textContent = 'Playing';
+      } else {
+        mediaEl.pause();
+        playBtn.textContent = 'Play';
+        statusText.textContent = 'Paused';
+      }
+    });
+
+    restartBtn.addEventListener('click', async () => {
+      mediaEl.currentTime = 0;
+      camX = 0; camY = 0;
+      await mediaEl.play();
+      playBtn.textContent = 'Pause';
+      statusText.textContent = 'Playing';
+    });
+
+    seekBar.addEventListener('input', () => {
+      const v = parseFloat(seekBar.value);
+      mediaEl.currentTime = songCutoff ? Math.min(v, songCutoff) : v;
+    });
+
+    audioInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      mediaEl.src = URL.createObjectURL(file);
+      mediaEl.currentTime = 0;
+      songCutoff = null; // Allow full duration for custom songs
+      statusText.textContent = `Loaded: ${file.name}`;
+    });
+
+    mediaEl.addEventListener('ended', () => {
+      playBtn.textContent = 'Play';
+      statusText.textContent = 'Finished';
+    });
+
+    // Video Export via MediaRecorder (WebM / MP4 depending on browser support)
+    recordBtn.addEventListener('click', async () => {
+      if (recorder && recorder.state === 'recording') {
+        recorder.stop();
+        return;
+      }
+      try {
+        statusText.textContent = 'Recording (00:00)...';
+        recordBtn.textContent = 'Stop Export';
+
+        const videoStream = glCanvas.captureStream(60);
+        let combinedStream = videoStream;
+
+        // Capture audio from mediaEl if supported
+        if (mediaEl.captureStream) {
+          const mediaStream = mediaEl.captureStream();
+          const audioTracks = mediaStream.getAudioTracks();
+          if (audioTracks.length > 0) {
+            combinedStream = new MediaStream([...videoStream.getVideoTracks(), ...audioTracks]);
+          }
+        }
+
+        const mimeTypes = [
+          'video/mp4;codecs=avc1,mp4a.40.2',
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
+          'video/webm'
+        ];
+        const mimeType = mimeTypes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+        const chunks = [];
+        recorder = new MediaRecorder(combinedStream, {
+          mimeType: mimeType || undefined,
+          videoBitsPerSecond: 12000000
+        });
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        recorder.onstop = () => {
+          const ext = (mimeType.includes('mp4')) ? 'mp4' : 'webm';
+          const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${currentSong.filename}.${ext}`;
+          a.click();
+          URL.revokeObjectURL(url);
+          recordBtn.textContent = 'Export Video';
+          statusText.textContent = `Saved .${ext}!`;
+        };
+
+        mediaEl.currentTime = 0;
+        camX = 0; camY = 0;
+        await mediaEl.play();
+        playBtn.textContent = 'Pause';
+        recorder.start(500);
+
+        const onEndStop = () => {
+          if (recorder && recorder.state === 'recording') {
+            recorder.stop();
+          }
+          mediaEl.removeEventListener('ended', onEndStop);
+        };
+        mediaEl.addEventListener('ended', onEndStop);
+      } catch (err) {
+        statusText.textContent = 'Export error: ' + err.message;
+        recordBtn.textContent = 'Export Video';
+      }
+    });
+
+    requestAnimationFrame(renderFrame);
+  </script>
+</body>
+</html>
